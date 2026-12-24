@@ -12,14 +12,14 @@ const About = () => {
                     <a href="mailto:18521339@gm.uit.edu.vn" target="_blank" rel="noopener noreferrer"><FaEnvelope /> Gmail</a>
                     <a href="https://linkedin.com/in/hongocdongsinh" target="_blank" rel="noopener noreferrer"><FaLinkedin /> LinkedIn</a>
                     <a href="https://github.com/dongsinhho" target="_blank" rel="noopener noreferrer"><FaGithub /> GitHub</a>
-                    <a href="https://blog.hndsinh.cv" target="_blank" rel="noopener noreferrer"><FaGlobe /> Blog</a>
+                    <a href="https://hndsinh.cv" target="_blank" rel="noopener noreferrer"><FaGlobe /> Portfolio</a>
                 </div>
             </div>
 
             <div className="bio">
                 <h2>Summary</h2>
                 <p>
-                    Passionate and driven Software Engineer with ~3 years of experience, blending a strong foundation in computer networking with hands-on expertise in software development.<br />
+                    Passionate and driven Software Engineer with ~4 years of experience, blending a strong foundation in computer networking with hands-on expertise in software development.<br />
                     With a background in network engineering, I bring deep knowledge of networking, operating systems, and system administration to the table.<br />
                     I thrive in tackling complex challenges, designing scalable backend systems, and contributing to high-performance applications.<br />
                     Committed to continuous learning and innovation, I am eager to leverage my skills to build impactful and efficient software solutions.
@@ -29,11 +29,11 @@ const About = () => {
             <div className="skills">
                 <h2><FaTools /> Technical Skills</h2>
                 <ul>
-                    <li><b>Programming Languages:</b> C#, Python, JavaScript, Go</li>
-                    <li><b>Libraries/Frameworks:</b> Django, ExpressJs, WPF, Windows Filtering Platform, Go Fiber</li>
-                    <li><b>Tools:</b> Jenkins, Git, Docker & Kubernetes</li>
-                    <li><b>Database:</b> PostgreSQL, MongoDB, Redis</li>
-                    <li><b>Other skills:</b> TCP/IP, Monitoring, OS, VPN, Protobuf</li>
+                    <li><b>Programming Languages:</b> C#, Python, JavaScript, Go, Bash, Ruby on Rails</li>
+                    <li><b>Libraries/Frameworks:</b> ASP.NET, Rails, Django, Gin, ExpressJs, WPF, Windows Filtering Platform, Fiber</li>
+                    <li><b>Tools:</b> ELK, Skylight, Percona PMM, Sentry, Grafana k6, Jenkins, Git, Docker & Kubernetes, Nginx, Kafka UI, HAProxy, Wireshark</li>
+                    <li><b>Database:</b> PostgreSQL, MongoDB, Redis, MSSQL</li>
+                    <li><b>Other skills:</b> AI DLC, AI-powered debugging and code analysis, TCP/IP, Linux and Windows, VPN, network analysis, system monitoring, domain hosting, cybersecurity</li>
                 </ul>
             </div>
 
@@ -45,18 +45,27 @@ const About = () => {
 
             <div className="experience">
                 <h2><FaBriefcase /> Work Experience</h2>
-                {/* <div className="exp-item">
-                    <b>Hitachi Digital Services - CSCADA</b> <span className="exp-location">(Ho Chi Minh City, Viet Nam)</span><br />
-                    <i>Software Engineer (04/2025 - Now)</i>
+                <div className="exp-item">
+                    <b>Deliveree</b> <span className="exp-location">(Ho Chi Minh City, Viet Nam)</span><br />
+                    <i>Software Engineer (03/2026 - Present)</i>
                     <ul>
-                        <li>Inherited and developed the Center SCADA system for Macau Light Rapid Transit (LRT), a critical infrastructure comprising server systems and operational software.</li>
-                        <li>Maintained and developed the full stack Center SCADA system, covering front-end HMI, back-end database servers, subsystem drivers, simulators, and other core components.</li>
-                        <li>Implemented system data for the East Line project and enhanced system features to ensure successful integration between legacy and new systems.</li>
-                        <li>Developed new subsystem drivers in response to interface changes from third-party vendors, ensuring seamless communication and integration within the SCADA system.</li>
-                        <li>Introduced and implemented new technologies into the system to improve performance and enhance user experience.</li>
-                        <li><b>Technologies:</b> C#, WCF, Microsoft SQL Server, SignalR, WPF, NHibernate</li>
+                        <li>Develop features, maintain services and resolve production issues for a logistics marketplace.</li>
+                        <li>Build AI-powered workflows and integration infrastructure for microservice debugging and root-cause analysis.</li>
+                        <li>Investigate performance bottlenecks and security issues, and improve reliability and scalability.</li>
+                        <li>Work with cross-functional and regional teams from requirements through production support.</li>
+                        <li><b>Technologies:</b> C#, ASP.NET, Go Gin, Ruby on Rails, Kafka, Redis, PostgreSQL, MongoDB, CQRS</li>
                     </ul>
-                </div> */}
+                </div>
+                <div className="exp-item">
+                    <b>Hitachi Digital Services</b> <span className="exp-location">(Ho Chi Minh City, Viet Nam)</span><br />
+                    <i>Software Engineer (04/2025 - Present)</i>
+                    <ul>
+                        <li>Developed a centralized industrial system for an urban transit project, spanning HMI, servers, subsystem drivers and simulators.</li>
+                        <li>Improved legacy performance and integrated a proof of concept that reduced alert retrieval time by 50%.</li>
+                        <li>Deployed, managed and troubleshot on-premise data center infrastructure.</li>
+                        <li><b>Technologies:</b> C#, WCF, Microsoft SQL Server, SignalR, .NET Remoting, WPF, NHibernate, RabbitMQ</li>
+                    </ul>
+                </div>
                 <div className="exp-item">
                     <b>TMA Solution - Menlo Security</b> <span className="exp-location">(Ho Chi Minh City, Viet Nam)</span><br />
                     <i>Software Engineer (05/2022 - 04/2025)</i>
@@ -84,6 +93,8 @@ const About = () => {
             <div className="projects">
                 <h2><FaProjectDiagram /> Personal Projects</h2>
                 <ul>
+                    <li><b>AI Agent</b> <span className="tag">Go, MCP, RAG, Google API</span><br />A self-study project exploring AI workflows and developer tools for Gmail, files and retrieval-augmented generation. <a href="https://github.com/dongsinhho/ai-repos" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+                    <li><b>Date Di</b> <span className="tag">Next.js, TypeScript, PostgreSQL, Prisma, Redis</span><br />An AI-assisted invitation platform built and deployed with tools from multiple providers. <a href="https://date-di.com/" target="_blank" rel="noopener noreferrer">date-di.com</a></li>
                     <li>
                         <b>Bike Rental System</b> <span className="tag">MERN Stack, Python, React Native, Kubernetes, Docker, Prometheus-Grafana</span><br />
                         Graduation project: Created a local K8S cluster providing API and WebSocket services to bike stations built on embedded computers. Implemented high availability and fault-tolerant clusters for monitoring and data storage.<br />
@@ -120,6 +131,7 @@ const About = () => {
                 <h2><FaCertificate /> Certifications</h2>
                 <ul>
                     <li>TOEIC Listening & Reading: 720</li>
+                    <li><a href="https://www.linkedin.com/in/hongocdongsinh/details/certifications/" target="_blank" rel="noopener noreferrer">Full certification list on LinkedIn</a></li>
                 </ul>
             </div>
         </div>

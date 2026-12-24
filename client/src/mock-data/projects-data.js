@@ -1,4 +1,6 @@
 const projects_data = [
+    { id: 'ai-agent', title: 'AI Agent', description: 'A self-study project exploring AI workflows and developer tools for Gmail, files and retrieval-augmented generation.', tags: ['Go', 'MCP', 'RAG', 'Google API'], links: [{ label: 'GitHub', url: 'https://github.com/dongsinhho/ai-repos' }], media: [] },
+    { id: 'date-di', title: 'Date Di', description: 'An AI-assisted invitation platform built and deployed with tools from multiple providers.', tags: ['Next.js', 'TypeScript', 'PostgreSQL', 'Prisma', 'Redis'], links: [{ label: 'Visit site', url: 'https://date-di.com/' }], media: [] },
     {
         id: 1,
         title: 'Bike Rental System',
@@ -28,7 +30,7 @@ const projects_data = [
         description: 'Self-hosting website on Raspberry Pi Server at home.',
         tags: ['Cloudflare Tunnel', 'Docker', 'Go Fiber'],
         links: [
-            { label: 'hndsinh.site', url: 'https://hndsinh.site' }
+            { label: 'Portfolio', url: 'https://hndsinh.cv' }
         ],
         media: []
     },
