@@ -1,5 +1,5 @@
 import React, { useContext, useState } from 'react'
-import { useLocation, useNavigate, Link } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 
 import '../../styles/pages-style/login-page.component.css'
 import { DataContext } from '../../context/DataProvider'
@@ -53,7 +53,6 @@ const Login = () => {
                 return
             }
             var result = await HandleLogin(axios, email, password);
-            console.log(`result: ${JSON.stringify(result)}`)
             setAccessToken(result.accessToken)
             axios.saveRefreshTokenToCookie(result.refreshToken)
             setEmail("")
@@ -112,9 +111,6 @@ const Login = () => {
                             </svg>
                         </div>
                     </button>
-                </div>
-                <div className='inputContainer'>
-                    <span>Bạn chưa có tài khoản? <Link to={routes.register.path}>Đăng ký</Link></span>
                 </div>
             </div>
         </div>

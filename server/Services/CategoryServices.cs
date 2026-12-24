@@ -1,4 +1,3 @@
-﻿using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Server.AppDataContext;
 using Server.Models;
@@ -11,18 +10,16 @@ public class CategoryServices : ICategoryServices
 {
     private readonly ApplicationDbContext _context;
     private readonly ILogger<CategoryServices> _logger;
-    private readonly IMapper _mapper;
-    public CategoryServices(ApplicationDbContext context, ILogger<CategoryServices> logger, IMapper mapper)
+    public CategoryServices(ApplicationDbContext context, ILogger<CategoryServices> logger)
     {
         _context = context;
         _logger = logger;
-        _mapper = mapper;
     }
     public async Task CreateAsync(CreateCategoryRequest request)
     {
         try
         {
-            var category = _mapper.Map<Category>(request);
+            var category = new Category { Name = request.Name };
             _context.Categories.Add(category);
             await _context.SaveChangesAsync();
         }
@@ -58,7 +55,7 @@ public class CategoryServices : ICategoryServices
     public async Task<IEnumerable<AllCategoryResponse>> GetAllAsync()
     {
         var categories = await _context.Categories.ToListAsync();
-        var response = _mapper.Map<List<AllCategoryResponse>>(categories);
+        var response = categories.Select(category => new AllCategoryResponse { Id = category.Id, Name = category.Name }).ToList();
         if (response == null)
         {
             throw new KeyNotFoundException($"No category found.");

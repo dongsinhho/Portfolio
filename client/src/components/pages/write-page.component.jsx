@@ -45,19 +45,12 @@ const WritePage = (props) => {
             try {
                 const res = await GetBlogById(axios, blogId);
 
-                setFormData({
-                    title: res.data.title,
-                    description: res.data.description,
-                    content: res.data.content
-                })
-                
-                formDataRef.current = {
-                    title: res.data.title,
-                    description: res.data.description,
-                    content: res.data.content
-                }
+                const blog = res.data.data;
+                const fields = { title: blog.title, description: blog.description, content: blog.content };
+                formDataRef.current = fields;
+                setFormData(fields);
                 const selectedCat = []
-                res.data.categories.forEach(element => {
+                (blog.categories || []).forEach(element => {
                     selectedCat.push(element.name);
                 });
                 setSelectedCategory(selectedCat)
@@ -84,12 +77,7 @@ const WritePage = (props) => {
 
     const handleCkEditorChange = (e,editor) => {
         const content = editor.getData()
-        if (formData.title || formData.description) {
-            setFormData({ ...formData, content: content })
-        }
-        else {
-            setFormData({ ...formDataRef.current, content: content })
-        }
+        setFormData(current => ({ ...current, content }));
     }
 
     const chooseCategory = (value) => {
@@ -144,7 +132,8 @@ const WritePage = (props) => {
         }
 
         if (!selectedCategory || selectedCategory.length === 0) {
-            // Handle UnCategory case    
+            alert("Please select a category");
+            return;
         }
 
         let categories = []

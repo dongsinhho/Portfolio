@@ -8,7 +8,7 @@ const useAxios = () => {
     const [accessToken, setAccessToken] = data.token
 
     const config = {
-        baseURL: "http://127.0.0.1:4000", //process.env.API_URL ?? process.env.REACT_APP_API_URL,
+        baseURL: process.env.REACT_APP_API_URL || "http://127.0.0.1:4000",
         withCredentials: true,
         headers: {
             "Content-Type": "application/json"
@@ -45,7 +45,7 @@ const useAxios = () => {
         response => response,
         async (errorResponse) => {
             const config = errorResponse.config;
-            if (errorResponse.config.url === "/login") {
+            if (!errorResponse.response || !errorResponse.config || errorResponse.config.url === "/login") {
                 return Promise.reject(errorResponse);
             }
             if (errorResponse.response.status === 401 && !config._retry) {
@@ -56,7 +56,7 @@ const useAxios = () => {
                     return axios(config);
                 }
             }
-            return errorResponse.response;
+            return Promise.reject(errorResponse);
         }
     );
 
