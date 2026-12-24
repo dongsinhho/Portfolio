@@ -1,5 +1,4 @@
 import React, { useContext, useEffect, useState } from 'react'
-import blogs_data from '../../mock-data/blog-data'
 import { useNavigate } from 'react-router-dom'
 import '../../styles/pages-style/admin-page.component.css'
 import useAxios from '../../hooks/useAxios';
@@ -19,13 +18,13 @@ const Admin = () => {
         try {
             const res = await GetAllBlogs(axios);
             if (!res || !res.data || res.data.length === 0) {
-                setBlogList(blogs_data);
+                setBlogList([]);
                 return;
             }
             setBlogList(res.data);
         }
         catch (err) {
-            setBlogList(blogs_data);
+            setBlogList([]);
         }
     }
 
@@ -46,7 +45,7 @@ const Admin = () => {
     const handleDeleteBlog = async (id) => {
         try {
             var res = await DeleteBlogById(axios, id);
-            if (res && res.status === 200) {
+            if (res) {
                 alert(`Delete blog ${id} successfully`)
                 await getBlogData();
             }

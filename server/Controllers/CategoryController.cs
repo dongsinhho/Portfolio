@@ -75,7 +75,7 @@ public class CategoryController : ControllerBase
     }
 
     [HttpPost]
-    [Authorize]
+    [Authorize(Policy = "Administrator")]
     public async Task<IActionResult> CreateCategory(CreateCategoryRequest request)
     {
         if (!ModelState.IsValid)
@@ -109,7 +109,7 @@ public class CategoryController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
-    [Authorize]
+    [Authorize(Policy = "Administrator")]
     public async Task<IActionResult> DeleteCategory(int id)
     {
         try

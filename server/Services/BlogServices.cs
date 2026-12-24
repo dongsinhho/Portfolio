@@ -1,4 +1,3 @@
-﻿using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Server.AppDataContext;
 using Server.DTOs;
@@ -11,20 +10,18 @@ public class BlogServices : IBlogServices
 {
     private readonly ApplicationDbContext _context;
     private readonly ILogger<BlogServices> _logger;
-    private readonly IMapper _mapper;
 
-    public BlogServices(ApplicationDbContext context, ILogger<BlogServices> logger, IMapper mapper)
+    public BlogServices(ApplicationDbContext context, ILogger<BlogServices> logger)
     {
         _context = context;
         _logger = logger;
-        _mapper = mapper;
     }
 
     public async Task<Guid> CreateAsync(CreateBlogRequest request)
     {
         try
         {
-            var blog = _mapper.Map<Blog>(request);
+            var blog = new Blog { Title = request.Title, Description = request.Description, Content = request.Content, Slug = request.Slug ?? "" };
             blog.CreatedAt = DateTime.UtcNow;
             blog.Categories = await _context.Categories
                 .Where(c => request.Categories.Contains(c.Id))
