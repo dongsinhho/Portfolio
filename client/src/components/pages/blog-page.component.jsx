@@ -1,72 +1,45 @@
-import { useParams } from 'react-router-dom'
-import BlogTitle from '../molecules/blog-title'
-import '../../styles/pages-style/blog-page.component.css'
+import { useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
+import BlogTitle from '../molecules/blog-title';
+import '../../styles/pages-style/blog-page.component.css';
 import NotFound from '../templat3/not-found.component';
 import ScrollIndicator from '../templat3/scroll-indicator.component';
 import ScrollTop from '../molecules/scroll-top';
 import GoBack from '../molecules/go-back';
-import blogs_data from '../../mock-data/blog-data';
-import { useEffect, useState } from 'react';
 import { GetBlogBySlug } from '../../api/BlogApi';
 import useAxios from '../../hooks/useAxios';
 import Loader from '../atoms/loader';
+import DOMPurify from 'dompurify';
 
 const Blog = () => {
     const axios = useAxios();
     const { slug } = useParams();
-    const [blogDetail, setBlogDetail] = useState(null);
-    const [isLoadFinished, setIsLoadFinished] = useState(false);
+    const [blog, setBlog] = useState(null);
+    const [status, setStatus] = useState('loading');
 
     useEffect(() => {
-        const getBlogDetail = async () => {
-            try {
-                const res = await GetBlogBySlug(axios, slug);
-                if (res && res.data && res.status !== 404 && res.data.data) {
-                    setBlogDetail(res.data.data);
-                } else {
-                    // Nếu không hợp lệ, lấy từ mock-data
-                    const localBlog = blogs_data.find(b => b.slug === slug);
-                    setBlogDetail(localBlog || null);
-                }
-                setIsLoadFinished(true);
-            } catch (err) {
-                // Nếu lỗi, lấy từ mock-data
-                const localBlog = blogs_data.find(b => b.slug === slug);
-                setBlogDetail(localBlog || null);
-                setIsLoadFinished(true);
-            }
-        };
-        getBlogDetail();
+        let active = true;
+        setStatus('loading');
+        GetBlogBySlug(axios, slug).then(res => {
+            if (!active) return;
+            setBlog(res.data?.data || null);
+            setStatus(res.data?.data ? 'ready' : 'missing');
+        }).catch(error => {
+            if (active) setStatus(error.response?.status === 404 ? 'missing' : 'error');
+        });
+        return () => { active = false; };
     }, [slug, axios]);
 
-
-
+    if (status === 'loading') return <Loader />;
+    if (status === 'missing') return <NotFound isBlog />;
+    if (status === 'error') return <div className="container"><p role="alert">This post is unavailable right now. Please try again later.</p><GoBack /></div>;
     return (
-        blogDetail ?
-            <div className="blog-container">
-                <BlogTitle blog={{
-                    ...blogDetail,
-                    categories: Array.isArray(blogDetail.categories) ? blogDetail.categories : []
-                }} />
-                <ScrollIndicator />
-                {blogDetail && blogDetail.hasOwnProperty('content') ?
-                    <div className='blog-content' dangerouslySetInnerHTML={{ __html: blogDetail.content }} />
-                    :
-                    <div className="blog-content">
-                        <NotFound isBlog />
-                    </div>}
-                <div className='blog-footer'>
-                    <GoBack />
-                    <ScrollTop />
-                </div>
-            </div>
-            :
-            isLoadFinished ?
-                <NotFound />
-                :
-                <Loader />
-
-    )
-}
-
-export default Blog
+        <article className="blog-container">
+            <BlogTitle blog={{ ...blog, categories: Array.isArray(blog.categories) ? blog.categories : [] }} />
+            <ScrollIndicator />
+            <div className="blog-content" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(blog.content || '') }} />
+            <div className="blog-footer"><GoBack /><ScrollTop /></div>
+        </article>
+    );
+};
+export default Blog;

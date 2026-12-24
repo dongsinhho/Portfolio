@@ -1,6 +1,6 @@
 import './App.css';
 import { Suspense, lazy } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 
 import routes from './utils/routes';
 import Loader from './components/atoms/loader';
@@ -18,14 +18,15 @@ const Projects = lazy(() => import('./components/pages/projects-page.component')
 const WritePage = lazy(() => import('./components/pages/write-page.component'))
 const Login = lazy(() => import('./components/pages/login-page.component'))
 const Admin = lazy(() => import('./components/pages/admin-page.component'))
-const Register = lazy(() => import('./components/pages/register-page.component'))
 
 
 function App() {
   return (
     <DataProvider>
       <BrowserRouter basename='/'>
+        <a className="skip-link" href="#main-content">Skip to content</a>
         <Header />
+        <main id="main-content" className="site-main" tabIndex="-1">
         <Suspense fallback={<Loader />}>
           <Routes>
             <Route path={routes.home.path} Component={Homepage} />
@@ -39,10 +40,11 @@ function App() {
               <Route path={`${routes.write.path}/:blogId`} Component={WritePage} />
             </Route>
             <Route path={routes.login.path} Component={Login} />
-            <Route path={routes.register.path} Component={Register} />
+            <Route path={routes.register.path} element={<Navigate to={routes.login.path} replace />} />
             <Route path='*' Component={NotFound} />
           </Routes>
         </Suspense>
+        </main>
         <Footer />
       </BrowserRouter>
     </DataProvider>

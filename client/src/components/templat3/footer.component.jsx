@@ -7,7 +7,7 @@ const Footer = () => {
             <hr />
             <div className="footer-bottom">
                 <div className='social-icons'>
-                    <a href='http://github.com/dongsinhho' target='_blank' rel='noreferrer'>
+                    <a aria-label='GitHub' href='https://github.com/dongsinhho' target='_blank' rel='noreferrer'>
                         <svg
                             xmlns="http://www.w3.org/2000/svg"
                             strokeLinecap='round'
@@ -19,7 +19,7 @@ const Footer = () => {
                             ></path>
                         </svg>
                     </a>
-                    <a href='http://facebook.com/dongsinhho' target='_blank' rel='noreferrer'>
+                    <a aria-label='Facebook' href='https://facebook.com/dongsinhho' target='_blank' rel='noreferrer'>
                         <svg
                             xmlns="http://www.w3.org/2000/svg"
                             strokeLinecap='round'
@@ -31,7 +31,7 @@ const Footer = () => {
                             ></path>
                         </svg>
                     </a>
-                    <a href='mailto:sinhvua@gmail.com' target='_blank' rel='noreferrer'>
+                    <a aria-label='Email' href='mailto:sinhvua@gmail.com' target='_blank' rel='noreferrer'>
                         <svg
                             xmlns="http://www.w3.org/2000/svg"
                             strokeLinecap='round'
@@ -42,7 +42,7 @@ const Footer = () => {
                             <polyline points="3 7 12 13 21 7"></polyline>
                         </svg>
                     </a>
-                    <a href='https://www.linkedin.com/in/hongocdongsinh/' target='_blank' rel='noreferrer'>
+                    <a aria-label='LinkedIn' href='https://www.linkedin.com/in/hongocdongsinh/' target='_blank' rel='noreferrer'>
                         <svg
                             xmlns="http://www.w3.org/2000/svg"
                             strokeLinecap='round'
@@ -57,7 +57,7 @@ const Footer = () => {
                         </svg>
                     </a>
                 </div>
-                <p>&copy; 2022-2024 Ho Ngoc Dong Sinh. <LinkRef text="CC BY-NC-SA 4.0" link='https://creativecommons.org/licenses/by-nc-sa/4.0/' referrer={false}/> </p>
+                <p>&copy; 2022-{new Date().getFullYear()} Ho Ngoc Dong Sinh. <LinkRef text="CC BY-NC-SA 4.0" link='https://creativecommons.org/licenses/by-nc-sa/4.0/' referrer={false}/> </p>
             </div>
         </footer>
     );

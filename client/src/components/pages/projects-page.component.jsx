@@ -18,9 +18,9 @@ const Projects = () => {
                             <div className="project-media">
                                 {project.media.map((m, i) => (
                                     m.type === 'image' ? (
-                                        <img key={i} src={m.src} alt={project.title + ' demo'} style={{maxWidth:'100%',marginBottom:'8px'}} />
+                                        <img key={i} src={m.src} alt={project.title + ' demo'} loading="lazy" style={{maxWidth:'100%',marginBottom:'8px'}} />
                                     ) : m.type === 'video' ? (
-                                        <video key={i} src={m.src} controls style={{maxWidth:'100%',marginBottom:'8px'}} />
+                                        <video key={i} src={m.src} controls preload="metadata" style={{maxWidth:'100%',marginBottom:'8px'}} />
                                     ) : null
                                 ))}
                             </div>
@@ -35,7 +35,7 @@ const Projects = () => {
                                     </React.Fragment>
                                 ))}
                             </div>
-                        ) : project.links ? (
+                        ) : project.link ? (
                             <LinkRef text="View Project" link={project.link} target="_blank" rel="noopener noreferrer" className="project-link-btn" />
                         ) : null}
                     </div>

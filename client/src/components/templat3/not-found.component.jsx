@@ -11,8 +11,7 @@ const NotFound = props => {
         <h1>
           404
         </h1>
-        <span>hehehe</span>
-        <p>{isBlog ? "Comming soon ..." : "Page Not Found"}</p>
+        <p>{isBlog ? "Post not found" : "Page not found"}</p>
         <LinkRef text='Go back home' link='/' referrer/>
       </div>
     </div>

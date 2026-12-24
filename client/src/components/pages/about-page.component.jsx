@@ -12,7 +12,7 @@ const About = () => {
                     <a href="mailto:18521339@gm.uit.edu.vn" target="_blank" rel="noopener noreferrer"><FaEnvelope /> Gmail</a>
                     <a href="https://linkedin.com/in/hongocdongsinh" target="_blank" rel="noopener noreferrer"><FaLinkedin /> LinkedIn</a>
                     <a href="https://github.com/dongsinhho" target="_blank" rel="noopener noreferrer"><FaGithub /> GitHub</a>
-                    <a href="https://hndsinh.site" target="_blank" rel="noopener noreferrer"><FaGlobe /> Portfolio</a>
+                    <a href="https://blog.hndsinh.cv" target="_blank" rel="noopener noreferrer"><FaGlobe /> Blog</a>
                 </div>
             </div>
 

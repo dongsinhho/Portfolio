@@ -1,95 +1,74 @@
-import axios from 'axios'
-import { useContext } from 'react'
-import Cookies from 'js-cookie'
-import { DataContext } from '../context/DataProvider'
+import axios from 'axios';
+import { useContext, useMemo, useRef } from 'react';
+import Cookies from 'js-cookie';
+import { DataContext } from '../context/DataProvider';
+
+const baseURL = process.env.REACT_APP_API_URL || 'http://127.0.0.1:4000';
 
 const useAxios = () => {
-    const data = useContext(DataContext)
-    const [accessToken, setAccessToken] = data.token
+    const { token: [accessToken, setAccessToken] } = useContext(DataContext);
+    const tokenRef = useRef(accessToken);
+    tokenRef.current = accessToken;
 
-    const config = {
-        baseURL: process.env.REACT_APP_API_URL || "http://127.0.0.1:4000",
-        withCredentials: true,
-        headers: {
-            "Content-Type": "application/json"
-        },
-    }
-    const axiosInstance = axios.create(config)
-    axiosInstance.isRefreshing = false;
-    axiosInstance.saveRefreshTokenToCookie = (refreshToken) => {
-        Cookies.set('refreshToken', refreshToken, { 
-            expires: 7,  // Thời gian sống của cookie, ví dụ: 7 ngày
-            secure: true,  // Cookie chỉ được truyền qua HTTPS
-            sameSite: 'Strict'  // Cookie chỉ được gửi cùng với các yêu cầu đến cùng một trang
+    return useMemo(() => {
+        const client = axios.create({
+            baseURL,
+            withCredentials: true,
+            headers: { 'Content-Type': 'application/json' },
         });
-    };
-    
-    axiosInstance.getRefreshTokenFromCookie = () => {
-        return Cookies.get('refreshToken');
-    };
+        let refreshing = null;
 
-    axiosInstance.deleteRefreshTokenFromCookie = () => {
-        return Cookies.remove('refreshToken');
-    }
+        client.saveRefreshTokenToCookie = (token) => {
+            if (token) Cookies.set('refreshToken', token, {
+                expires: 7,
+                secure: window.location.protocol === 'https:',
+                sameSite: 'Strict',
+            });
+        };
+        client.getRefreshTokenFromCookie = () => Cookies.get('refreshToken');
+        client.deleteRefreshTokenFromCookie = () => Cookies.remove('refreshToken');
+        client.refreshAccessToken = async () => {
+            const token = client.getRefreshTokenFromCookie();
+            if (!token) return null;
+            if (!refreshing) {
+                // Use a separate client so a failed refresh cannot recursively refresh itself.
+                refreshing = axios.post(`${baseURL}/refresh`, { refreshToken: token }, { withCredentials: true })
+                    .then(({ data }) => {
+                        client.saveRefreshTokenToCookie(data.refreshToken);
+                        return data.accessToken || null;
+                    })
+                    .catch(() => {
+                        client.deleteRefreshTokenFromCookie();
+                        return null;
+                    })
+                    .finally(() => { refreshing = null; });
+            }
+            return refreshing;
+        };
 
-    axiosInstance.interceptors.request.use(
-        async request => {
-            if (request.url !== "/login" && accessToken) {
-                request.headers.Authorization = `Bearer ${accessToken}`
+        client.interceptors.request.use((request) => {
+            if (request.url !== '/login' && tokenRef.current && !request.headers.Authorization) {
+                request.headers.Authorization = `Bearer ${tokenRef.current}`;
             }
-            return request
-        }
-    )
-    
-    axiosInstance.interceptors.response.use(
-        response => response,
-        async (errorResponse) => {
-            const config = errorResponse.config;
-            if (!errorResponse.response || !errorResponse.config || errorResponse.config.url === "/login") {
-                return Promise.reject(errorResponse);
-            }
-            if (errorResponse.response.status === 401 && !config._retry) {
-                config._retry = true;
-                const newAccessToken = await axiosInstance.refreshAccessToken();
-                if (newAccessToken) {
-                    setAccessToken(newAccessToken)
-                    return axios(config);
+            return request;
+        });
+        client.interceptors.response.use(response => response, async (error) => {
+            const request = error.config;
+            if (error.response?.status === 401 && request && !request._retry && request.url !== '/login' && request.url !== '/refresh') {
+                request._retry = true;
+                const token = await client.refreshAccessToken();
+                if (token) {
+                    tokenRef.current = token;
+                    setAccessToken(token);
+                    request.headers.Authorization = `Bearer ${token}`;
+                    return client.request(request);
                 }
+                setAccessToken('');
             }
-            return Promise.reject(errorResponse);
-        }
-    );
+            return Promise.reject(error);
+        });
+        return client;
+    }, [setAccessToken]);
+};
 
-    let refreshingPromise = null;
-    
-    axiosInstance.refreshAccessToken = async () => {
-        let returnData = null;
-        const refreshLogic = async () => {
-            const refreshToken = axiosInstance.getRefreshTokenFromCookie(); 
-            const response = await axiosInstance.post('/refresh', JSON.stringify({
-                refreshToken: refreshToken,
-            }));
-            returnData = response.data.accessToken;
-        }
-        try {
-            if (refreshingPromise) {
-                await refreshingPromise;
-            }
-            if (!refreshingPromise) {
-                refreshingPromise = refreshLogic();
-                await refreshingPromise;
-
-                refreshingPromise = null;
-            }
-            return returnData;
-        } 
-        catch (error) {
-            console.error('Failed to refresh token:', error);
-            return returnData;
-        }
-    };
-    
-    return axiosInstance
-}
-
-export default useAxios
+export default useAxios;

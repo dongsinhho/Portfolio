@@ -7,7 +7,7 @@ const ScrollIndicator = () => {
     const onScroll = () => {
         const winScroll = document.documentElement.scrollTop;
         const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-        const scrolled = (winScroll/height) * 100;
+        const scrolled = height > 0 ? (winScroll/height) * 100 : 0;
         setScrollTop(scrolled);
     }
 

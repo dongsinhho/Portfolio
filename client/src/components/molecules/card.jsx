@@ -1,34 +1,19 @@
-import React from 'react'
-import PropTypes from 'prop-types'
-import Tag from '../atoms/tag'
-import LinkRef from '../atoms/link-ref'
-import '../../styles/molecules-style/card.css'
+import { Link } from 'react-router-dom';
+import PropTypes from 'prop-types';
+import '../../styles/molecules-style/card.css';
 
-const Card = props => {
-  const {blog} = props
-  return (
-    <div className='card'>
-      <div className='card-content'>
-        <div>
-          <div className='card-time'>
-            <p>{blog.createdAt.toLocaleString()}</p>
-            <p>{blog.time_to_read / 60} min read</p>
-          </div>
-          <p className='card-title'>{blog.title}</p>
-          <div className='card-tags'>
-            {blog.categories.map((tag, index) => (
-              <Tag name={tag.name} link={tag.link} referrer key={index}></Tag>
-            ))}
-          </div>
-          <p className='card-description'>{blog.description}</p>
-        </div>
-        <LinkRef link={`blog/${blog.id}`} text="read more →" referrer/>
-      </div>
-    </div>
-  )
-}
-Card.propTypes = {
-  blog: PropTypes.object.isRequired
-}
-
-export default Card
+const Card = ({ blog }) => {
+    const date = blog.createdAt ? new Date(blog.createdAt) : null;
+    return (
+        <article className="card">
+            <div className="card-content">
+                {date && !Number.isNaN(date.getTime()) && <time className="card-time" dateTime={date.toISOString()}>{date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}</time>}
+                <h3 className="card-title">{blog.title}</h3>
+                <p className="card-description">{blog.description}</p>
+                {blog.slug && <Link className="card-link" to={`/blog/${encodeURIComponent(blog.slug)}`}>Read post <span aria-hidden="true">→</span></Link>}
+            </div>
+        </article>
+    );
+};
+Card.propTypes = { blog: PropTypes.object.isRequired };
+export default Card;

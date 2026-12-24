@@ -1,11 +1,2 @@
-.card-section {
-    padding-bottom: 1rem;
-    flex-direction: column;
-    display: flex;
-}
-
-@media (min-width: 768px) {
-    .card-section {
-        flex-direction: row;
-    }
-}
+.card-section { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+@media (max-width: 760px) { .card-section { grid-template-columns: 1fr; } }

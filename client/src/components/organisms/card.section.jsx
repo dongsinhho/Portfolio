@@ -11,8 +11,8 @@ const CardSection = props => {
             <p>No data available</p>
             :
             <div className='card-section'>
-                {blogData.slice(0,3).map((blog, index) => (
-                    <Card blog={blog} key={index}/>
+                {blogData.slice(0,3).map((blog) => (
+                    <Card blog={blog} key={blog.id}/>
                 ))}
             </div>
     )

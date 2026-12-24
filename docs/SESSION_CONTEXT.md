@@ -7,7 +7,7 @@ Last reviewed against source and the self-hosted deployment on 24 December 2026.
 - `client/`: React and Create React App, with CKEditor for the blog editor. `client/src/hooks/useAxios.js` configures the API URL and authentication.
 - `server/`: ASP.NET Core 8 API, EF Core, PostgreSQL and ASP.NET Identity. Services map request objects with C# directly; AutoMapper is not used.
 - Public routes include `/`, `/blog`, `/blog/:slug`, `/about`, `/projects` and `/login`. Admin routes include `/admin`, `/write` and `/write/:blogId`.
-- The frontend still contains a `/register` route, but the API blocks POST requests to `/register`, including a trailing slash. The login page no longer links to registration.
+- The frontend redirects `/register` to `/login`; the API blocks POST requests to `/register`, including a trailing slash.
 - Blog and category reads are public. Create/update/delete actions require the `Administrator` policy, which compares the authenticated Identity user ID with `AdminUserId`. An unset ID denies these actions. Logout requires authentication.
 - `GET /api/blog/{id}` and other data endpoints use a `{ message, data }` response. Blog creation returns an ID in `data`; updating returns a success message. A new blog requires at least one category.
 
@@ -22,7 +22,7 @@ Last reviewed against source and the self-hosted deployment on 24 December 2026.
 
 - Public frontend: `https://blog.hndsinh.cv`; public API: `https://api.hndsinh.cv`. Cloudflare Tunnel routes traffic to the host.
 - Docker containers `portfolio-ui` and `portfolio-server` have used host ports 3100 and 3000 respectively. PostgreSQL runs in `my-postgres`. The backend has used a private environment file under `~/.config/portfolio/`; protect it and do not commit or print its contents.
-- GitHub Actions workflows `deploy.yml` and `deploy_ui.yml` build and push ARM64 Docker Hub images tagged `sha-<commit>` on pushes to `main`. The UI build passes `REACT_APP_API_URL=https://api.hndsinh.cv`. They require the `DOCKER_USERNAME` and `DOCKER_PASSWORD` repository secrets.
+- GitHub Actions workflows `deploy.yml` and `deploy_ui.yml` build and push ARM64 Docker Hub images tagged `sha-<commit>` on pushes to `main`. The UI workflow runs its test suite first and passes `REACT_APP_API_URL=https://api.hndsinh.cv` to the image build. They require the `DOCKER_USERNAME` and `DOCKER_PASSWORD` repository secrets.
 - The host cron job runs the installed copy of `deploy/auto_deploy.py` every five minutes under a file lock. It reads the public GitHub API and waits for the latest push on `main` to have successful runs of both workflows for the exact same commit. It checks image architecture and revision labels, pins inspected image IDs, tests temporary containers, checks that the UI embeds the production API URL, then swaps the running containers. Previous containers are retained for rollback; a failed replacement attempts to restart them. The existing backend environment file and Data Protection volume are reused.
 - The installed host script is `~/.local/share/portfolio-deploy/auto_deploy.py`, with state `~/.config/portfolio/auto-deploy-sha` and log `~/.local/state/portfolio-deploy/auto-deploy.log`. Updating the repository copy does not automatically update the installed host script: review and copy it explicitly. A public GitHub API outage/rate limit, failed workflow, inaccessible image, or failed preflight prevents deployment; inspect the log and workflow runs. Retained images and rollback containers consume disk space; review them before manual cleanup.
 - Confirm image tags, mounts, restart policy, ports and database connection on the host before any manual replacement. The public repository does not run a self-hosted GitHub runner on the production machine.
@@ -35,8 +35,8 @@ The backup archives are under `~/db-backups/collation-20261224/` on the server. 
 
 ## Known limitations
 
-- Several public pages use mock blog or project data as fallback; the admin list does not. An empty API database can therefore still result in sample content on public pages.
+- Public blog pages and the admin list use API data and show distinct loading, empty and error states. The projects page still uses `client/src/mock-data/projects-data.js`.
 - `BlogServices.UpdateAsync` does not currently update the slug and clears/repopulates categories. Review this behavior before changing the editing contract.
 - The frontend stores a refresh token in a browser cookie and calls `/refresh` via the Identity API. Review token lifetime, refresh failure handling and security before changing authentication.
-- `GlobalExceptionHandler` is registered but `UseExceptionHandler()` is not enabled. Blog detail renders stored HTML with `dangerouslySetInnerHTML`; treat content and authorization changes carefully.
+- `GlobalExceptionHandler` is registered but `UseExceptionHandler()` is not enabled. Blog detail sanitizes stored HTML with DOMPurify before rendering; keep that dependency updated and treat content and authorization changes carefully.
 - PostgreSQL client tools inside the running database container have included multiple major versions. Use `/usr/lib/postgresql/16/bin/` tools for the PostgreSQL 16 server, and check the actual server version before backup or restore.

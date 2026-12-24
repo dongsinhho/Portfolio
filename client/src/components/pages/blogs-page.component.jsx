@@ -1,55 +1,41 @@
-import '../../styles/pages-style/blogs-page.component.css'
-import blogs_data from '../../mock-data/blog-data.js'
-import LinkRef from '../atoms/link-ref'
 import { useEffect, useState } from 'react';
-import useAxios from '../../hooks/useAxios.js';
-import { GetAllBlogs } from '../../api/BlogApi.js';
-import Loader from '../atoms/loader.jsx';
+import { Link } from 'react-router-dom';
+import '../../styles/pages-style/blogs-page.component.css';
+import { GetAllBlogs } from '../../api/BlogApi';
+import useAxios from '../../hooks/useAxios';
+import Loader from '../atoms/loader';
 
 const Blogs = () => {
     const axios = useAxios();
-    const [blogList, setBlogList] = useState([]);
+    const [posts, setPosts] = useState([]);
+    const [status, setStatus] = useState('loading');
+    const [query, setQuery] = useState('');
+    const [attempt, setAttempt] = useState(0);
 
     useEffect(() => {
-        const getCategories = async () => {
-            try {
-                const res = await GetAllBlogs(axios);
-                if (!res || !res.data || res.data.length === 0) {
-                    setBlogList(blogs_data);
-                    return;
-                }
-                setBlogList(res.data);
-            }
-            catch (err) {
-                setBlogList(blogs_data);
-            }
-        }
-        getCategories();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [setBlogList]);
+        let active = true;
+        setStatus('loading');
+        GetAllBlogs(axios).then(result => {
+            if (!active) return;
+            const data = Array.isArray(result?.data) ? result.data : [];
+            setPosts([...data].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)));
+            setStatus('ready');
+        }).catch(() => { if (active) setStatus('error'); });
+        return () => { active = false; };
+    }, [axios, attempt]);
 
+    const search = query.trim().toLocaleLowerCase();
+    const visible = posts.filter(post => `${post.title} ${post.description || ''}`.toLocaleLowerCase().includes(search));
     return (
-        <div className="container">
-            <div className='page-title'>
-                <h1>Blog (Notes)</h1>
-            </div>
-            {
-                blogList ?
-                    <div className="blog-list ">
-                        {blogList.map((blog, index) => (
-                            <div className="blog-item" key={index}>
-                                <h3>{blog.title}</h3>
-                                <p>{blog.description}</p>
-                                <LinkRef text='Read More' link={`${blog.slug}`} referrer />
-                            </div>
-                        ))}
-                    </div>
-                    :
-                    <Loader />
-            }
-
+        <div className="container blog-page">
+            <div className="section-heading"><p className="home-eyebrow">NOTES & IDEAS</p><h1>Blog</h1><p>Thoughts on software, systems, and things I learn along the way.</p></div>
+            <label className="blog-search">Search posts<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search by title or topic" /></label>
+            {status === 'loading' && <Loader />}
+            {status === 'error' && <div className="empty-state" role="alert"><p>Posts are unavailable right now.</p><button type="button" onClick={() => setAttempt(value => value + 1)}>Try again</button></div>}
+            {status === 'ready' && (visible.length ? <div className="blog-list">
+                {visible.map(post => <article className="blog-item" key={post.id}><h2>{post.title}</h2><p>{post.description}</p>{post.slug && <Link to={`/blog/${encodeURIComponent(post.slug)}`}>Read post →</Link>}</article>)}
+            </div> : <p className="empty-state" role="status">{search ? 'No posts match your search.' : 'No posts yet. Check back soon.'}</p>)}
         </div>
-    )
-}
-
-export default Blogs
+    );
+};
+export default Blogs;
