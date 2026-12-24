@@ -1,92 +1,48 @@
 # Portfolio
 
-Welcome to my portfolio project! This repository contains the source code for my personal portfolio website. Here, you can find information about my skills, projects, and professional experience.
+Personal portfolio and blog built with React, ASP.NET Core 8, EF Core and PostgreSQL. The frontend is in `client/`; the API is in `server/`.
 
-## Table of Contents
+## Run locally
 
-- [About](#about)
-- [Technologies Used](#technologies-used)
-- [Installation](#installation)
-- [Usage](#usage)
-- [Contributing](#contributing)
-- [License](#license)
-- [Contact](#contact)
+Requirements: Node.js 22, .NET SDK 8, PostgreSQL, and an existing database with the application migrations applied. Do not commit connection strings or credentials.
 
-## About
+In PowerShell, start the API from the repository root (substitute your own connection string):
 
-This portfolio website serves as a digital showcase of my work and achievements. It includes detailed descriptions of my projects, my resume, and ways to get in touch with me.
+```powershell
+$env:ASPNETCORE_ENVIRONMENT = 'Development'
+$env:DBSettings__ConnectionString = '<local PostgreSQL connection string>'
+$env:AdminUserId = '<existing ASP.NET Identity user ID>'
+dotnet run --project server --no-launch-profile
+```
 
-## Technologies Used
+Development configuration listens on `http://localhost:4000` and permits frontend origin `http://localhost:3000`. `AdminUserId` must match an existing Identity user for that user to create, update, or delete content; writes are denied if it is unset. Public registration is disabled. The `http` and `https` launch profiles in `server/Properties/launchSettings.json` specify different ports; `--no-launch-profile` uses the development configuration above.
 
-- React
-- Dotnet 8
-- Postgresql
-- Entity Framework
+In a separate PowerShell window, run the frontend:
 
-## Installation
+```powershell
+cd client
+npm ci
+$env:REACT_APP_API_URL = 'http://localhost:4000'
+npm start
+```
 
-To run this project locally, follow these steps:
+The committed `client/.env` points at the public API, so set `REACT_APP_API_URL` explicitly when using a local API. Create React App embeds this value at build time.
 
-1. Clone the repository:
-    ```bash
-    git clone https://github.com/dongsinhho/Portfolio.git
-    ```
-2. Add appsettings.json file with content
-    ```bash
-    {
-        "DbSettings": {
-            "ConnectionString": "Your connection string"
-        },
-        "Logging": {
-            "LogLevel": {
-            "Default": "Information",
-            "Microsoft.AspNetCore": "Warning"
-            }
-        },
-        "AllowedHosts": "*"
-    }
+To apply existing migrations with the EF Core CLI, configure the same environment variables and run `dotnet ef database update --project server`. This requires a compatible `dotnet-ef` tool and a database account with appropriate permissions; review migration changes and back up an existing database before applying them.
 
-    ```
-3. Migrate DB
-    ```bash
-    dotnet ef database update
-    ```
-4. Start API:
-    ```bash
-    cd Portfolio/server
-    dotnet run
-    ```
-5. Start React App
-    ```bash
-    cd Portfolio/client
-    npm start
-    ```
+## Production configuration
 
-## Usage
+The API accepts `DBSettings__ConnectionString`, `Jwt__SigningKey`, `AdminUserId`, `AllowedOrigins__0`, and `ASPNETCORE_URLS` as environment variables. Production requires `Jwt__SigningKey`. Keep secrets outside the repository and persist ASP.NET Core Data Protection keys across container replacements. The administrator policy compares the authenticated user's Identity ID with `AdminUserId`.
 
-Feel free to explore the different sections of the website. Click on the project titles to see more details, and use the contact form to send me a message.
+Build the frontend with its API URL, for example:
 
-## Contributing
+```bash
+docker build --build-arg REACT_APP_API_URL=https://api.hndsinh.cv -t portfolio-ui ./client
+docker build -t portfolio-server ./server
+```
 
-Contributions are welcome! If you have any suggestions or improvements, please follow these steps:
-
-1. Fork the repository.
-2. Create a new branch (`git checkout -b feature-branch`).
-3. Make your changes.
-4. Commit your changes (`git commit -m 'Add some feature'`).
-5. Push to the branch (`git push origin feature-branch`).
-6. Open a pull request.
+The current deployment and operational notes are in [docs/SESSION_CONTEXT.md](docs/SESSION_CONTEXT.md). Review those notes and the existing production configuration before replacing containers. The GitHub Actions files build and push images on `main`; they do not currently deploy containers. The UI workflow still passes `API_URL`, whereas the Dockerfile expects `REACT_APP_API_URL`, so it needs updating before it can build a correctly configured production UI image.
 
 ## License
 
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
-
-## Contact
-
-You can reach me at sinhvua@gmail.com.
-
-Thank you for visiting my portfolio!
-
----
-
-*This is a project by Hndsinh.*
+[MIT](LICENSE)
