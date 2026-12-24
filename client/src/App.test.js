@@ -19,7 +19,11 @@ jest.mock('./api/CategoryApi', () => ({ CreateCategory: jest.fn() }));
 jest.mock('ckeditor5/ckeditor5.css', () => ({}), { virtual: true });
 jest.mock('./utils/ckEditorConfig', () => ({}));
 jest.mock('ckeditor5', () => ({ ClassicEditor: {} }));
-jest.mock('@ckeditor/ckeditor5-react', () => ({ CKEditor: ({ data, onChange }) => <textarea aria-label="Content" value={data} onChange={event => onChange(event, { getData: () => event.target.value })} /> }));
+jest.mock('@ckeditor/ckeditor5-react', () => ({ CKEditor: ({ data, onChange, onReady }) => {
+    const React = require('react');
+    React.useEffect(() => { if (onReady) onReady({ getData: () => data.includes('unsupported-content') ? '' : data }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    return <textarea aria-label="Content" value={data} onChange={event => onChange(event, { getData: () => event.target.value })} />;
+} }));
 const renderWithRouter = (component, path = '/') => render(<DataContext.Provider value={{ token: ['', jest.fn()] }}><MemoryRouter initialEntries={[path]}>{component}</MemoryRouter></DataContext.Provider>);
 beforeEach(() => { jest.clearAllMocks(); localStorage.clear(); });
 
@@ -33,23 +37,19 @@ test('navigation and theme control are accessible', () => {
 test('home links real posts by slug', async () => {
     GetAllBlogs.mockResolvedValue({ data: [{ id: 'id-1', slug: 'real-slug', title: 'Real post', description: 'A note', createdAt: '2026-01-01T00:00:00Z' }] });
     renderWithRouter(<Homepage />);
-    expect(await screen.findByText('Real post')).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: /read post/i })[0]).toHaveAttribute('href', '/blog/real-slug');
+    expect(await screen.findByRole('link', { name: /read post/i })).toHaveAttribute('href', '/blog/real-slug');
 });
 test('blog list distinguishes an empty API from an error', async () => {
     GetAllBlogs.mockResolvedValue({ message: 'No Blogs found' });
     renderWithRouter(<Blogs />);
-    expect(await screen.findByText('My first blog')).toBeInTheDocument();
-    expect(screen.getAllByText('Archived from the original site').length).toBe(7);
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(await screen.findByText(/No posts yet/i)).toBeInTheDocument();
+    expect(screen.queryByText(/unavailable/i)).not.toBeInTheDocument();
 });
 test('blog list offers retry on API failure', async () => {
     GetAllBlogs.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({ data: [] });
     renderWithRouter(<Blogs />);
-    expect(await screen.findByText('My first blog')).toBeInTheDocument();
     fireEvent.click(await screen.findByRole('button', { name: /try again/i }));
-    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
-    expect(await screen.findByText('My first blog')).toBeInTheDocument();
+    expect(await screen.findByText(/No posts yet/i)).toBeInTheDocument();
 });
 test('blog detail removes unsafe HTML and does not repeatedly fetch', async () => {
     GetBlogBySlug.mockResolvedValue({ data: { data: { title: 'A post', content: '<p>Safe text</p><img src="x" onerror="alert(1)"><script>alert(1)</script>', categories: [], createdAt: '2026-01-01T00:00:00Z' } } });
@@ -59,18 +59,26 @@ test('blog detail removes unsafe HTML and does not repeatedly fetch', async () =
     expect(container.querySelector('.blog-content img')).not.toHaveAttribute('onerror');
     expect(GetBlogBySlug).toHaveBeenCalledTimes(1);
 });
-test('archived blog remains readable when the API has no matching post', async () => {
-    GetBlogBySlug.mockRejectedValue({ response: { status: 404 } });
-    renderWithRouter(<Routes><Route path="/blog/:slug" element={<Blog />} /></Routes>, '/blog/my-first-blog');
-    expect(await screen.findByRole('heading', { name: 'My first blog' })).toBeInTheDocument();
-    expect(screen.getByText(/Archived from the original site/)).toBeInTheDocument();
-    expect(screen.getByText(/Hi guys!/)).toBeInTheDocument();
+test('article navigation links to sanitized section headings', async () => {
+    GetBlogBySlug.mockResolvedValue({ data: { data: { title: 'Guide', content: '<h2>First section</h2><p>Text</p><h2>Second section</h2><script>alert(1)</script>', categories: [] } } });
+    const { container } = renderWithRouter(<Routes><Route path="/blog/:slug" element={<Blog />} /></Routes>, '/blog/guide');
+    expect(await screen.findByRole('navigation', { name: 'Table of contents' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'First section' })).toHaveAttribute('href', '#article-section-1');
+    expect(container.querySelector('#article-section-1')).toHaveTextContent('First section');
+    expect(container.querySelector('script')).not.toBeInTheDocument();
 });
-test('saved posts take precedence when a slug matches an archived post', async () => {
-    GetAllBlogs.mockResolvedValue({ data: [{ id: 'saved-1', slug: 'my-first-blog', title: 'Updated post', description: 'Saved in database' }] });
-    renderWithRouter(<Blogs />);
-    expect(await screen.findByText('Updated post')).toBeInTheDocument();
-    expect(screen.queryByText('My first blog')).not.toBeInTheDocument();
+test('imported post displays the import date as such', async () => {
+    GetBlogBySlug.mockResolvedValue({ data: { data: { id: 'ffe79565-fa48-4e8f-bfff-dded15db7d42', title: 'My first blog', content: '<p>Text</p>', categories: [], createdAt: '2026-12-25T00:00:00Z' } } });
+    renderWithRouter(<Routes><Route path="/blog/:slug" element={<Blog />} /></Routes>, '/blog/my-first-blog');
+    expect(await screen.findByText(/original publication date was not recorded/i)).toBeInTheDocument();
+    expect(screen.getByText(/Imported 25\/12\/2026/)).toBeInTheDocument();
+});
+test('literal XML in an imported code example remains visible without becoming markup', async () => {
+    GetBlogBySlug.mockResolvedValue({ data: { data: { id: '618b28c4-7811-4b73-ab03-5944cd15764c', title: 'Windows guide', content: '<pre><code><Product Id="demo"></Product></code></pre>', categories: [], createdAt: '2026-12-25T00:00:00Z' } } });
+    const { container } = renderWithRouter(<Routes><Route path="/blog/:slug" element={<Blog />} /></Routes>, '/blog/develop-windows-application');
+    const code = await screen.findByText(/<Product Id="demo"><\/Product>/);
+    expect(code.tagName).toBe('CODE');
+    expect(container.querySelector('.blog-content product')).not.toBeInTheDocument();
 });
 test('editor loads existing fields and sends category IDs', async () => {
     GetAllCategory.mockResolvedValue({ data: [{ id: 3, name: 'Tech' }] });
@@ -93,6 +101,21 @@ test('editor retains changes when saving fails', async () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save post' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Your changes are still here');
     expect(screen.getByLabelText('Title')).toHaveValue('Unsaved changes');
+});
+test('editor preserves original HTML when visual conversion would lose content', async () => {
+    GetAllCategory.mockResolvedValue({ data: [{ id: 3, name: 'Tech' }] });
+    GetBlogById.mockResolvedValue({ data: { data: { title: 'Original', description: 'Description', content: '<article>unsupported-content</article>', categories: [{ id: 3, name: 'Tech' }] } } });
+    renderWithRouter(<Routes><Route path="/write/:blogId" element={<WritePage />} /></Routes>, '/write/post-id');
+    expect(await screen.findByLabelText('HTML source')).toHaveValue('<article>unsupported-content</article>');
+    expect(screen.getByText(/visual editor cannot preserve/i)).toBeInTheDocument();
+});
+test('editor opens unescaped XML examples as source rather than dropping them', async () => {
+    GetAllCategory.mockResolvedValue({ data: [{ id: 3, name: 'Tech' }] });
+    const content = '<p>Example</p><pre><code><Product Id="demo"></Product></code></pre>';
+    GetBlogById.mockResolvedValue({ data: { data: { title: 'Guide', description: 'Description', content, categories: [{ id: 3, name: 'Tech' }] } } });
+    renderWithRouter(<Routes><Route path="/write/:blogId" element={<WritePage />} /></Routes>, '/write/post-id');
+    expect(await screen.findByLabelText('HTML source')).toHaveValue(content);
+    expect(screen.getByText(/unescaped markup/i)).toBeInTheDocument();
 });
 test('admin requires confirmation before deleting a post', async () => {
     GetAllBlogs.mockResolvedValue({ data: [{ id: 'id-1', title: 'Test post', description: 'A note' }] });

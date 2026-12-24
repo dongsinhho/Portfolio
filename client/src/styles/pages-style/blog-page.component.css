@@ -31,3 +31,17 @@
 }
 
 .archive-notice { color: var(--muted-color); padding: .8rem 1rem; margin-bottom: 1rem; border-left: 3px solid var(--link-color); background: var(--button-background-color); line-height: 1.5; }
+
+.article-overview, .article-toc { margin: 1.5rem 0 2rem; border: 1px solid var(--surface-border); border-radius: 1rem; background: var(--button-background-color); padding: clamp(1rem, 3vw, 1.5rem); }
+.article-overview figcaption { display: grid; gap: .2rem; margin-bottom: 1rem; }
+.article-overview figcaption span { color: var(--muted-color); font-size: .9rem; }
+.article-overview-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; }
+.article-overview-step { display: grid; align-content: start; gap: .5rem; background: var(--background-color); border: 1px solid var(--surface-border); border-radius: .65rem; padding: .75rem; font-weight: 700; font-size: .85rem; line-height: 1.4; }
+.article-overview-number { color: var(--link-color); font-size: .75rem; letter-spacing: .08em; }
+.article-toc h2 { font-size: 1.05rem; }
+.article-toc ol { margin: .8rem 0 0; padding-left: 1.5rem; columns: 2; column-gap: 2rem; }
+.article-toc li { break-inside: avoid; margin: .35rem 0; }
+.article-toc a { color: var(--text-color); text-decoration-color: var(--link-color); text-underline-offset: .2rem; }
+.blog-content h2, .blog-content h3 { margin: 2rem 0 .75rem; line-height: 1.3; scroll-margin-top: 1rem; }
+.blog-content blockquote { padding: .4rem 1rem; border-left: 3px solid var(--link-color); color: var(--muted-color); }
+@media (max-width: 600px) { .article-overview-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } .article-toc ol { columns: 1; } }

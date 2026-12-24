@@ -35,7 +35,8 @@ The backup archives are under `~/db-backups/collation-20261224/` on the server. 
 
 ## Known limitations
 
-- Public blog pages merge saved API posts with the original site entries in `client/src/mock-data/blog-data.js`, labelled as archived. Saved posts take precedence when slugs match. Archived entries are source files, are not editable in the admin dashboard, and one entry has no stored content. The projects page uses `client/src/mock-data/projects-data.js`.
+- The seven original source-file posts were imported into PostgreSQL on 25 December 2026 and are editable in the admin dashboard. Their original publication dates were not recorded, so the UI labels their database timestamps as import dates. `Back-end Knowledge` was imported with an explicit no-content placeholder at the owner's request. The pre-import database backup is under `~/db-backups/blog-import-20261225/` on the server. The source copy remains for historical reference; it is not used as a public fallback, so deleting an imported post does not resurrect it.
+- Blog detail adds a generated table of contents and conceptual overview for selected topics without changing saved HTML. The projects page uses `client/src/mock-data/projects-data.js`.
 - `BlogServices.UpdateAsync` does not currently update the slug and clears/repopulates categories. Review this behavior before changing the editing contract.
 - The frontend stores a refresh token in a browser cookie and calls `/refresh` via the Identity API. Review token lifetime, refresh failure handling and security before changing authentication.
 - `GlobalExceptionHandler` is registered but `UseExceptionHandler()` is not enabled. Blog detail sanitizes stored HTML with DOMPurify before rendering; keep that dependency updated and treat content and authorization changes carefully.

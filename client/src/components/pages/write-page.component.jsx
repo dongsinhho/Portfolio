@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CKEditor } from '@ckeditor/ckeditor5-react';
 import { ClassicEditor } from 'ckeditor5';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -25,9 +25,15 @@ const WritePage = () => {
     const [popup, setPopup] = useState(false);
     const [categoryError, setCategoryError] = useState('');
     const [categoryBusy, setCategoryBusy] = useState(false);
+    const [sourceMode, setSourceMode] = useState(false);
+    const [editorWarning, setEditorWarning] = useState('');
+    const editorReady = useRef(false);
 
     useEffect(() => {
         let active = true;
+        editorReady.current = false;
+        setSourceMode(false);
+        setEditorWarning('');
         setStatus('loading');
         Promise.all([GetAllCategory(axios), blogId ? GetBlogById(axios, blogId) : Promise.resolve(null)])
             .then(([categoryResult, blogResult]) => {
@@ -38,6 +44,12 @@ const WritePage = () => {
                     if (!blog) throw new Error('Post not found');
                     setForm({ title: blog.title || '', description: blog.description || '', content: blog.content || '' });
                     setSelected((blog.categories || []).map(category => category.id));
+                    // Unescaped XML or HTML inside code blocks can be discarded by visual editors.
+                    const codeBlocks = [...(blog.content || '').matchAll(/<pre\b[^>]*>\s*<code\b[^>]*>([\s\S]*?)<\/code>\s*<\/pre>/gi)];
+                    if (codeBlocks.some(block => /<\/?[a-z][^>]*>/i.test(block[1]))) {
+                        setEditorWarning('This post contains unescaped markup in a code block. Edit its HTML source below to preserve the original content.');
+                        setSourceMode(true);
+                    }
                 } else {
                     setForm({ title: '', description: '', content: '' });
                     setSelected([]);
@@ -115,7 +127,37 @@ const WritePage = () => {
                     </div>
                 </div>
                 <p className="editor-label">Content</p>
-                <div id="post-editor"><CKEditor editor={ClassicEditor} config={editorConfig} data={form.content} onChange={(event, editor) => setForm(current => ({ ...current, content: editor.getData() }))} /></div>
+                {sourceMode ? <div className="source-editor">
+                    <p className="editor-warning" role="status">{editorWarning}</p>
+                    <label htmlFor="post-source">HTML source</label>
+                    <textarea id="post-source" value={form.content} onChange={event => setForm(current => ({ ...current, content: event.target.value }))} />
+                </div> : <div id="post-editor"><CKEditor editor={ClassicEditor} config={editorConfig} data={form.content}
+                    onReady={editor => {
+                        const text = html => new DOMParser().parseFromString(html || '', 'text/html').body.textContent.replace(/\s+/g, '');
+                        const original = text(form.content);
+                        const converted = text(editor.getData());
+                        const editable = editor.ui?.getEditableElement?.();
+                        const visiblyEmpty = editable && !editable.textContent.replace(/\s+/g, '');
+                        if (original && (original !== converted || visiblyEmpty)) {
+                            editorReady.current = false;
+                            setEditorWarning('The visual editor cannot preserve all of this post. Edit its HTML source below to keep the original content.');
+                            setSourceMode(true);
+                        } else {
+                            editorReady.current = true;
+                        }
+                    }}
+                    onChange={(event, editor) => {
+                        if (!editorReady.current) return;
+                        const next = editor.getData();
+                        const text = html => new DOMParser().parseFromString(html || '', 'text/html').body.textContent.replace(/\s+/g, '');
+                        if (text(form.content) && !text(next)) {
+                            editorReady.current = false;
+                            setEditorWarning('The visual editor returned empty content. The original HTML is preserved below.');
+                            setSourceMode(true);
+                            return;
+                        }
+                        setForm(current => ({ ...current, content: next }));
+                    }} /></div>}
                 {error && <p className="editor-error" role="alert">{error}</p>}
                 <div className="editor-actions"><button id="post-button" type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save post'}</button><Link to="/admin">Cancel</Link></div>
             </form>

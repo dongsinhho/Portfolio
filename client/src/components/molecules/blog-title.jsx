@@ -4,6 +4,7 @@ import PropTypes from 'prop-types'
 import '../../styles/molecules-style/blog-title.css'
 import Tag from '../atoms/tag'
 import { CalcTimeToRead, CalcDateTime } from '../../utils/LogicFunc'
+import { isImportedPost } from '../../utils/importedPosts'
 
 const BlogTitle = props => {
     const { blog } = props
@@ -16,11 +17,11 @@ const BlogTitle = props => {
                     <Tag name={tag.name} link={tag.link || '/blog'} referrer key={index} />
                 ))}
             </div>
-            {!blog.archived && <div className='blog-title-time'>
-                <p>{CalcDateTime(blog.createdAt)}</p>
+            <div className='blog-title-time'>
+                <p>{isImportedPost(blog.id) ? 'Imported ' : ''}{CalcDateTime(blog.createdAt)}</p>
                 <span>&nbsp;-&nbsp;</span>
                 <p>{CalcTimeToRead(blog.content)}</p>
-            </div>}
+            </div>
         </div>
     )
 }
