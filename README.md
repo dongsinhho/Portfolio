@@ -41,7 +41,7 @@ docker build --build-arg REACT_APP_API_URL=https://api.hndsinh.cv -t portfolio-u
 docker build -t portfolio-server ./server
 ```
 
-The current deployment and operational notes are in [docs/SESSION_CONTEXT.md](docs/SESSION_CONTEXT.md). Review those notes and the existing production configuration before replacing containers. The GitHub Actions files build and push images on `main`; they do not currently deploy containers. The UI workflow still passes `API_URL`, whereas the Dockerfile expects `REACT_APP_API_URL`, so it needs updating before it can build a correctly configured production UI image.
+The current deployment and operational notes are in [docs/SESSION_CONTEXT.md](docs/SESSION_CONTEXT.md). Pushes to `enhance-feature` build ARM64 images tagged with the commit SHA. The self-hosted polling job deploys only after both GitHub Actions workflows pass, verifies and preflights both images, and retains previous containers for rollback. The Docker Hub credentials must be configured as GitHub Actions secrets `DOCKER_USERNAME` and `DOCKER_PASSWORD`. The branch `main` does not currently trigger this deployment.
 
 ## License
 
