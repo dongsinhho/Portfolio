@@ -1,5 +1,5 @@
-﻿#!/usr/bin/env python3
-"""Deploy the validated enhance-feature commit on the ARM64 host.
+#!/usr/bin/env python3
+"""Deploy the validated main commit on the ARM64 host.
 
 Run with an external lock (the installed cron entry uses flock). This file is
 installed locally by the operator; workflows never get access to this host.
@@ -16,7 +16,7 @@ import urllib.error
 import urllib.request
 
 REPO = "dongsinhho/Portfolio"
-BRANCH = "enhance-feature"
+BRANCH = "main"
 API = f"https://api.github.com/repos/{REPO}"
 CONFIG = pathlib.Path.home() / ".config/portfolio"
 STATE = CONFIG / "auto-deploy-sha"
