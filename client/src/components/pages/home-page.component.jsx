@@ -4,6 +4,7 @@ import '../../styles/pages-style/home-page.component.css';
 import { GetAllBlogs } from '../../api/BlogApi';
 import useAxios from '../../hooks/useAxios';
 import CardSection from '../organisms/card.section';
+import { mergePosts } from '../../utils/archivedPosts';
 
 const Homepage = () => {
     const axios = useAxios();
@@ -15,9 +16,9 @@ const Homepage = () => {
         GetAllBlogs(axios).then(result => {
             if (!active) return;
             const data = Array.isArray(result?.data) ? result.data : [];
-            setPosts([...data].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)));
+            setPosts(mergePosts([...data].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))));
             setStatus('ready');
-        }).catch(() => { if (active) setStatus('error'); });
+        }).catch(() => { if (active) { setPosts(mergePosts([])); setStatus('error'); } });
         return () => { active = false; };
     }, [axios]);
 
@@ -40,8 +41,8 @@ const Homepage = () => {
             <section className="post-section" aria-labelledby="latest-posts">
                 <div className="post-section-title"><div><p className="home-eyebrow">NOTES & IDEAS</p><h2 id="latest-posts">Latest posts</h2></div><Link to="/blog">All posts →</Link></div>
                 {status === 'loading' && <p role="status">Loading posts…</p>}
-                {status === 'error' && <p role="status">Posts are unavailable right now. Please try again later.</p>}
-                {status === 'ready' && (posts.length ? <CardSection blogData={posts} /> : <p className="empty-state">No posts yet. Check back soon.</p>)}
+                {status === 'error' && <p role="status">Live posts are unavailable. Showing archived posts.</p>}
+                {status !== 'loading' && (posts.length ? <CardSection blogData={posts} /> : <p className="empty-state">No posts yet. Check back soon.</p>)}
             </section>
         </div>
     );

@@ -10,6 +10,7 @@ import { GetBlogBySlug } from '../../api/BlogApi';
 import useAxios from '../../hooks/useAxios';
 import Loader from '../atoms/loader';
 import DOMPurify from 'dompurify';
+import { getArchivedPost } from '../../utils/archivedPosts';
 
 const Blog = () => {
     const axios = useAxios();
@@ -25,7 +26,10 @@ const Blog = () => {
             setBlog(res.data?.data || null);
             setStatus(res.data?.data ? 'ready' : 'missing');
         }).catch(error => {
-            if (active) setStatus(error.response?.status === 404 ? 'missing' : 'error');
+            if (!active) return;
+            const archived = getArchivedPost(slug);
+            if (archived) { setBlog(archived); setStatus('ready'); }
+            else setStatus(error.response?.status === 404 ? 'missing' : 'error');
         });
         return () => { active = false; };
     }, [slug, axios]);
@@ -36,8 +40,9 @@ const Blog = () => {
     return (
         <article className="blog-container">
             <BlogTitle blog={{ ...blog, categories: Array.isArray(blog.categories) ? blog.categories : [] }} />
+            {blog.archived && <p className="archive-notice">Archived from the original site. This post is stored in the site source.</p>}
             <ScrollIndicator />
-            <div className="blog-content" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(blog.content || '') }} />
+            {blog.content ? <div className="blog-content" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(blog.content) }} /> : <p className="empty-state">The content for this archived post is not available.</p>}
             <div className="blog-footer"><GoBack /><ScrollTop /></div>
         </article>
     );

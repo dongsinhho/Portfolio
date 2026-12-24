@@ -16,11 +16,11 @@ const BlogTitle = props => {
                     <Tag name={tag.name} link={tag.link || '/blog'} referrer key={index} />
                 ))}
             </div>
-            <div className='blog-title-time'>
+            {!blog.archived && <div className='blog-title-time'>
                 <p>{CalcDateTime(blog.createdAt)}</p>
                 <span>&nbsp;-&nbsp;</span>
                 <p>{CalcTimeToRead(blog.content)}</p>
-            </div>
+            </div>}
         </div>
     )
 }

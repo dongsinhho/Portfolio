@@ -33,19 +33,23 @@ test('navigation and theme control are accessible', () => {
 test('home links real posts by slug', async () => {
     GetAllBlogs.mockResolvedValue({ data: [{ id: 'id-1', slug: 'real-slug', title: 'Real post', description: 'A note', createdAt: '2026-01-01T00:00:00Z' }] });
     renderWithRouter(<Homepage />);
-    expect(await screen.findByRole('link', { name: /read post/i })).toHaveAttribute('href', '/blog/real-slug');
+    expect(await screen.findByText('Real post')).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: /read post/i })[0]).toHaveAttribute('href', '/blog/real-slug');
 });
 test('blog list distinguishes an empty API from an error', async () => {
     GetAllBlogs.mockResolvedValue({ message: 'No Blogs found' });
     renderWithRouter(<Blogs />);
-    expect(await screen.findByText(/No posts yet/i)).toBeInTheDocument();
-    expect(screen.queryByText(/unavailable/i)).not.toBeInTheDocument();
+    expect(await screen.findByText('My first blog')).toBeInTheDocument();
+    expect(screen.getAllByText('Archived from the original site').length).toBe(7);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 });
 test('blog list offers retry on API failure', async () => {
     GetAllBlogs.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({ data: [] });
     renderWithRouter(<Blogs />);
+    expect(await screen.findByText('My first blog')).toBeInTheDocument();
     fireEvent.click(await screen.findByRole('button', { name: /try again/i }));
-    expect(await screen.findByText(/No posts yet/i)).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+    expect(await screen.findByText('My first blog')).toBeInTheDocument();
 });
 test('blog detail removes unsafe HTML and does not repeatedly fetch', async () => {
     GetBlogBySlug.mockResolvedValue({ data: { data: { title: 'A post', content: '<p>Safe text</p><img src="x" onerror="alert(1)"><script>alert(1)</script>', categories: [], createdAt: '2026-01-01T00:00:00Z' } } });
@@ -54,6 +58,19 @@ test('blog detail removes unsafe HTML and does not repeatedly fetch', async () =
     expect(container.querySelector('script')).not.toBeInTheDocument();
     expect(container.querySelector('.blog-content img')).not.toHaveAttribute('onerror');
     expect(GetBlogBySlug).toHaveBeenCalledTimes(1);
+});
+test('archived blog remains readable when the API has no matching post', async () => {
+    GetBlogBySlug.mockRejectedValue({ response: { status: 404 } });
+    renderWithRouter(<Routes><Route path="/blog/:slug" element={<Blog />} /></Routes>, '/blog/my-first-blog');
+    expect(await screen.findByRole('heading', { name: 'My first blog' })).toBeInTheDocument();
+    expect(screen.getByText(/Archived from the original site/)).toBeInTheDocument();
+    expect(screen.getByText(/Hi guys!/)).toBeInTheDocument();
+});
+test('saved posts take precedence when a slug matches an archived post', async () => {
+    GetAllBlogs.mockResolvedValue({ data: [{ id: 'saved-1', slug: 'my-first-blog', title: 'Updated post', description: 'Saved in database' }] });
+    renderWithRouter(<Blogs />);
+    expect(await screen.findByText('Updated post')).toBeInTheDocument();
+    expect(screen.queryByText('My first blog')).not.toBeInTheDocument();
 });
 test('editor loads existing fields and sends category IDs', async () => {
     GetAllCategory.mockResolvedValue({ data: [{ id: 3, name: 'Tech' }] });

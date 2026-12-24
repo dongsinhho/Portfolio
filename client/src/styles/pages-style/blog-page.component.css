@@ -29,3 +29,5 @@
     display: flex;
     justify-content: space-between;
 }
+
+.archive-notice { color: var(--muted-color); padding: .8rem 1rem; margin-bottom: 1rem; border-left: 3px solid var(--link-color); background: var(--button-background-color); line-height: 1.5; }
