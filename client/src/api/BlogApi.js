@@ -25,7 +25,7 @@ export const UpdateBlog = async (axios, id, title, desc, content, category, slug
 }
 
 export const GetAllBlogs = async (axios) => {
-  const res = await axios.get("/api/blog")
+  const res = await axios.get("/api/blog/summary")
   return res.data
 }
 

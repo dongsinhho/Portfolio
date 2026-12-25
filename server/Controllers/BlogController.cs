@@ -73,6 +73,13 @@ public class BlogController : ControllerBase
         }
     }
 
+    [HttpGet("summary")]
+    public async Task<IActionResult> GetBlogSummaries()
+    {
+        var blogs = await _blogServices.GetSummariesAsync();
+        return Ok(new { message = "Successfully retrieved blog summaries", data = blogs });
+    }
+
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> GetBlogById(Guid id)
     {

@@ -9,6 +9,7 @@ jest.mock('axios', () => ({ create: jest.fn(), post: jest.fn() }));
 jest.mock('js-cookie', () => ({ get: jest.fn(), set: jest.fn(), remove: jest.fn() }));
 
 let rejectResponse;
+let prepareRequest;
 const wrapper = ({ children }) => {
     const token = useState('');
     return <DataContext.Provider value={{ token }}>{children}</DataContext.Provider>;
@@ -17,9 +18,23 @@ const wrapper = ({ children }) => {
 beforeEach(() => {
     jest.clearAllMocks();
     axios.create.mockImplementation(() => ({
-        interceptors: { request: { use: jest.fn() }, response: { use: jest.fn((success, failure) => { rejectResponse = failure; }) } },
+        interceptors: { request: { use: jest.fn(handler => { prepareRequest = handler; }) }, response: { use: jest.fn((success, failure) => { rejectResponse = failure; }) } },
         request: jest.fn(),
     }));
+});
+
+test('public reads avoid unnecessary JSON and authorization headers while writes keep both', () => {
+    const authenticated = ({ children }) => {
+        const token = useState('test-access-token');
+        return <DataContext.Provider value={{ token }}>{children}</DataContext.Provider>;
+    };
+    renderHook(() => useAxios(), { wrapper: authenticated });
+    const read = prepareRequest({ method: 'get', url: '/api/blog/summary', headers: {} });
+    expect(read.headers.Authorization).toBeUndefined();
+    expect(read.headers['Content-Type']).toBeUndefined();
+    const write = prepareRequest({ method: 'post', url: '/api/blog', data: '{}', headers: {} });
+    expect(write.headers.Authorization).toBe('Bearer test-access-token');
+    expect(write.headers['Content-Type']).toBe('application/json');
 });
 
 test('client is stable across renders and parallel refreshes share one request', async () => {

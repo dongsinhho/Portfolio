@@ -9,7 +9,7 @@ Last reviewed against source and the self-hosted deployment on 24 December 2026.
 - Public routes include `/`, `/blog`, `/blog/:slug`, `/about`, `/projects` and `/login`. Admin routes include `/admin`, `/write` and `/write/:blogId`.
 - The frontend redirects `/register` to `/login`; the API blocks POST requests to `/register`, including a trailing slash.
 - Blog and category reads are public. Create/update/delete actions require the `Administrator` policy, which compares the authenticated Identity user ID with `AdminUserId`. An unset ID denies these actions. Logout requires authentication.
-- `GET /api/blog/{id}` and other data endpoints use a `{ message, data }` response. Blog creation returns an ID in `data`; updating returns a success message. A new blog requires at least one category.
+- `GET /api/blog/summary` returns list metadata and categories without article content; the frontend uses it for the home page, blog list and admin list. `GET /api/blog` retains full article content for existing clients, without category-to-blog back references. Detail endpoints return full content in a `{ message, data }` response. Blog creation returns an ID in `data`; updating returns a success message. A new blog requires at least one category.
 
 ## Configuration
 
@@ -35,7 +35,7 @@ The backup archives are under `~/db-backups/collation-20261224/` on the server. 
 
 ## Known limitations
 
-- The seven original source-file posts were imported into PostgreSQL on 25 December 2026 and are editable in the admin dashboard. Their original publication dates were not recorded, so the UI labels their database timestamps as import dates. `Back-end Knowledge` was imported with an explicit no-content placeholder at the owner's request. The pre-import database backup is under `~/db-backups/blog-import-20261225/` on the server. The source copy remains for historical reference; it is not used as a public fallback, so deleting an imported post does not resurrect it.
+- The seven original source-file posts were imported into PostgreSQL on 25 December 2026 and are editable in the admin dashboard. Their original publication dates were not recorded, so the UI shows `Archived` instead of treating their database import timestamps as publication dates. `Back-end Knowledge` was imported with an explicit no-content placeholder at the owner's request. The pre-import database backup is under `~/db-backups/blog-import-20261225/` on the server. The source copy remains for historical reference; it is not used as a public fallback, so deleting an imported post does not resurrect it.
 - Blog detail adds a generated table of contents and conceptual overview for selected topics without changing saved HTML. The projects page uses `client/src/mock-data/projects-data.js`.
 - `BlogServices.UpdateAsync` does not currently update the slug and clears/repopulates categories. Review this behavior before changing the editing contract.
 - The frontend stores a refresh token in a browser cookie and calls `/refresh` via the Identity API. Review token lifetime, refresh failure handling and security before changing authentication.

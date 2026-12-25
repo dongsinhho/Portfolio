@@ -67,11 +67,11 @@ test('article navigation links to sanitized section headings', async () => {
     expect(container.querySelector('#article-section-1')).toHaveTextContent('First section');
     expect(container.querySelector('script')).not.toBeInTheDocument();
 });
-test('imported post displays the import date as such', async () => {
+test('imported post shows Archived rather than a fabricated publication date', async () => {
     GetBlogBySlug.mockResolvedValue({ data: { data: { id: 'ffe79565-fa48-4e8f-bfff-dded15db7d42', title: 'My first blog', content: '<p>Text</p>', categories: [], createdAt: '2026-12-25T00:00:00Z' } } });
     renderWithRouter(<Routes><Route path="/blog/:slug" element={<Blog />} /></Routes>, '/blog/my-first-blog');
-    expect(await screen.findByText(/original publication date was not recorded/i)).toBeInTheDocument();
-    expect(screen.getByText(/Imported 25\/12\/2026/)).toBeInTheDocument();
+    expect(await screen.findByText('Archived')).toBeInTheDocument();
+    expect(screen.queryByText(/25\/12\/2026/)).not.toBeInTheDocument();
 });
 test('literal XML in an imported code example remains visible without becoming markup', async () => {
     GetBlogBySlug.mockResolvedValue({ data: { data: { id: '618b28c4-7811-4b73-ab03-5944cd15764c', title: 'Windows guide', content: '<pre><code><Product Id="demo"></Product></code></pre>', categories: [], createdAt: '2026-12-25T00:00:00Z' } } });

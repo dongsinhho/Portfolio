@@ -18,8 +18,7 @@ const BlogTitle = props => {
                 ))}
             </div>
             <div className='blog-title-time'>
-                <p>{isImportedPost(blog.id) ? 'Imported ' : ''}{CalcDateTime(blog.createdAt)}</p>
-                <span>&nbsp;-&nbsp;</span>
+                {!isImportedPost(blog.id) && <><p>{CalcDateTime(blog.createdAt)}</p><span>&nbsp;-&nbsp;</span></>}
                 <p>{CalcTimeToRead(blog.content)}</p>
             </div>
         </div>

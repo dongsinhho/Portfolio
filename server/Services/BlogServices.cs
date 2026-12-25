@@ -92,6 +92,26 @@ public class BlogServices : IBlogServices
         }
     }
 
+    public async Task<IReadOnlyList<BlogSummaryResponse>> GetSummariesAsync()
+    {
+        return await _context.Blogs.AsNoTracking()
+            .OrderByDescending(blog => blog.CreatedAt)
+            .Select(blog => new BlogSummaryResponse
+            {
+                Id = blog.Id,
+                Title = blog.Title,
+                Description = blog.Description,
+                Slug = blog.Slug,
+                CreatedAt = blog.CreatedAt,
+                UpdatedAt = blog.UpdatedAt,
+                Categories = blog.Categories.Select(category => new AllCategoryResponse
+                {
+                    Id = category.Id,
+                    Name = category.Name
+                }).ToList()
+            }).ToListAsync();
+    }
+
     public async Task<Blog> GetByIdAsync(Guid id)
     {
         var blog = await _context.Blogs.Include(bc => bc.Categories)

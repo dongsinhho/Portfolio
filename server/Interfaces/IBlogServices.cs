@@ -6,6 +6,7 @@ namespace Server.Interfaces;
 public interface IBlogServices
 {
     Task<IEnumerable<Blog>> GetAllAsync();
+    Task<IReadOnlyList<BlogSummaryResponse>> GetSummariesAsync();
     Task<Blog> GetByIdAsync(Guid id);
     Task<Guid> CreateAsync(CreateBlogRequest request);
     Task UpdateAsync(Guid id, UpdateBlogRequest request);

@@ -14,7 +14,6 @@ const useAxios = () => {
         const client = axios.create({
             baseURL,
             withCredentials: true,
-            headers: { 'Content-Type': 'application/json' },
         });
         let refreshing = null;
 
@@ -47,7 +46,12 @@ const useAxios = () => {
         };
 
         client.interceptors.request.use((request) => {
-            if (request.url !== '/login' && tokenRef.current && !request.headers.Authorization) {
+            const method = (request.method || 'get').toLowerCase();
+            const publicRead = method === 'get' && /^\/api\/(blog|category)(\/|\?|$)/i.test(request.url || '');
+            if (request.data != null && !['get', 'head'].includes(method)) {
+                request.headers['Content-Type'] = 'application/json';
+            }
+            if (!publicRead && request.url !== '/login' && tokenRef.current && !request.headers.Authorization) {
                 request.headers.Authorization = `Bearer ${tokenRef.current}`;
             }
             return request;

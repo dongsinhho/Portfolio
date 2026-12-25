@@ -40,7 +40,7 @@ const Blog = () => {
     return (
         <article className="blog-container">
             <BlogTitle blog={{ ...blog, categories: Array.isArray(blog.categories) ? blog.categories : [] }} />
-            {isImportedPost(blog.id) && <p className="archive-notice">Imported from the original site. The original publication date was not recorded.</p>}
+            {isImportedPost(blog.id) && <p className="archive-notice">Archived</p>}
             <ScrollIndicator />
             <ArticleOverview slug={slug} />
             {article.headings.length >= 2 && <nav className="article-toc" aria-label="Table of contents"><h2>In this article</h2><ol>{article.headings.map(heading => <li key={heading.id}><a href={`#${heading.id}`}>{heading.title}</a></li>)}</ol></nav>}
