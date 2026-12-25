@@ -34,7 +34,7 @@ const Blogs = () => {
             {status === 'loading' && <Loader />}
             {status === 'error' && <div className="empty-state" role="alert"><p>Posts are unavailable right now.</p><button type="button" onClick={() => setAttempt(value => value + 1)}>Try again</button></div>}
             {status === 'ready' && (visible.length ? <div className="blog-list">
-                {visible.map(post => <article className="blog-item" key={post.id}><h2>{post.title}</h2>{isImportedPost(post.id) && <span className="blog-archive-label">Archived</span>}<p>{post.description}</p>{post.slug && <Link to={`/blog/${encodeURIComponent(post.slug)}`}>Read post →</Link>}</article>)}
+                {visible.map(post => <article className="blog-item" key={post.id}><h2>{post.title}</h2><div className="blog-labels">{isImportedPost(post.id) && <span className="blog-archive-label">Archived</span>}{post.hasContent === false && <span className="blog-archive-label">Content not available yet</span>}</div><p>{post.description}</p>{post.slug && <Link to={`/blog/${encodeURIComponent(post.slug)}`}>Read post →</Link>}</article>)}
             </div> : <p className="empty-state" role="status">{search ? 'No posts match your search.' : 'No posts yet. Check back soon.'}</p>)}
         </div>
     );

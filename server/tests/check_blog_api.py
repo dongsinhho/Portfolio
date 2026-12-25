@@ -31,6 +31,9 @@ for item in summaries:
     assert 'content' not in item, 'Summary includes full content'
     assert item['id'] in by_id, 'Summary has an unknown post ID'
     original = by_id[item['id']]
+    content = (original.get('content') or '').strip()
+    empty_content = {'', '<p>Content is not available yet.</p>', '<p>&nbsp;</p>', '<p><br></p>', '<p></p>'}
+    assert item['hasContent'] == (content not in empty_content), 'Content availability does not match post content'
     for field in ('title', 'description', 'slug', 'createdAt', 'updatedAt'):
         assert item[field] == original[field], f'Summary field mismatch: {field}'
     assert categories(item) == categories(original), 'Summary categories do not match'

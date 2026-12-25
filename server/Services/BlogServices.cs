@@ -3,11 +3,32 @@ using Server.AppDataContext;
 using Server.DTOs;
 using Server.Interfaces;
 using Server.Models;
+using System.Linq.Expressions;
 
 namespace Server.Services;
 
 public class BlogServices : IBlogServices
 {
+    // The legacy import stored this notice as the content of its placeholder post.
+    public static readonly Expression<Func<Blog, BlogSummaryResponse>> SummaryProjection = blog => new BlogSummaryResponse
+    {
+        Id = blog.Id,
+        Title = blog.Title,
+        Description = blog.Description,
+        Slug = blog.Slug,
+        HasContent = !string.IsNullOrWhiteSpace(blog.Content)
+            && blog.Content.Trim() != "<p>Content is not available yet.</p>"
+            && blog.Content.Trim() != "<p>&nbsp;</p>"
+            && blog.Content.Trim() != "<p><br></p>"
+            && blog.Content.Trim() != "<p></p>",
+        CreatedAt = blog.CreatedAt,
+        UpdatedAt = blog.UpdatedAt,
+        Categories = blog.Categories.Select(category => new AllCategoryResponse
+        {
+            Id = category.Id,
+            Name = category.Name
+        }).ToList()
+    };
     private readonly ApplicationDbContext _context;
     private readonly ILogger<BlogServices> _logger;
 
@@ -96,20 +117,7 @@ public class BlogServices : IBlogServices
     {
         return await _context.Blogs.AsNoTracking()
             .OrderByDescending(blog => blog.CreatedAt)
-            .Select(blog => new BlogSummaryResponse
-            {
-                Id = blog.Id,
-                Title = blog.Title,
-                Description = blog.Description,
-                Slug = blog.Slug,
-                CreatedAt = blog.CreatedAt,
-                UpdatedAt = blog.UpdatedAt,
-                Categories = blog.Categories.Select(category => new AllCategoryResponse
-                {
-                    Id = category.Id,
-                    Name = category.Name
-                }).ToList()
-            }).ToListAsync();
+            .Select(SummaryProjection).ToListAsync();
     }
 
     public async Task<Blog> GetByIdAsync(Guid id)

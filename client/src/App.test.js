@@ -65,6 +65,16 @@ test('blog list offers retry on API failure', async () => {
     fireEvent.click(await screen.findByRole('button', { name: /try again/i }));
     expect(await screen.findByText(/No posts yet/i)).toBeInTheDocument();
 });
+test('blog list marks only posts without content', async () => {
+    GetAllBlogs.mockResolvedValue({ data: [
+        { id: 'empty', title: 'Placeholder', slug: 'placeholder', hasContent: false },
+        { id: 'ready', title: 'Complete', slug: 'complete', hasContent: true },
+        { id: 'old-api', title: 'Unknown', slug: 'unknown' },
+    ] });
+    renderWithRouter(<Blogs />);
+    expect(await screen.findByText('Content not available yet')).toBeInTheDocument();
+    expect(screen.getAllByText('Content not available yet')).toHaveLength(1);
+});
 test('blog detail removes unsafe HTML and does not repeatedly fetch', async () => {
     GetBlogBySlug.mockResolvedValue({ data: { data: { title: 'A post', content: '<p>Safe text</p><img src="x" onerror="alert(1)"><script>alert(1)</script>', categories: [], createdAt: '2026-01-01T00:00:00Z' } } });
     const { container } = renderWithRouter(<Routes><Route path="/blog/:slug" element={<Blog />} /></Routes>, '/blog/a-post');
