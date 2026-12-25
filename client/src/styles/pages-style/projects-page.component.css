@@ -13,9 +13,16 @@
     box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
 
-.project-item h3 {
+.project-item h2 {
     margin-top: 0;
+    font-size: 1.2rem;
 }
+
+.projects-intro { color: var(--muted-color); line-height: 1.6; }
+.project-filter { display: grid; gap: .5rem; max-width: 22rem; margin: 1.5rem 0; font-size: .85rem; font-weight: 700; }
+.project-filter select { min-height: 48px; width: 100%; padding: .7rem; border: 1px solid var(--surface-border); border-radius: .7rem; background: var(--background-color); color: var(--text-color); }
+.project-tags { display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; margin: 1rem 0; list-style: none; }
+.project-tags li { border: 1px solid var(--surface-border); border-radius: 999px; padding: .25rem .65rem; font-size: .75rem; line-height: 1.4; }
 
 .project-item a {
     color: var(--link-color);

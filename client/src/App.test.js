@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import Header from './components/templat3/header.component';
 import Homepage from './components/pages/home-page.component';
+import Projects from './components/pages/projects-page.component';
 import Blogs from './components/pages/blogs-page.component';
 import Blog from './components/pages/blog-page.component';
 import Admin from './components/pages/admin-page.component';
@@ -38,6 +39,19 @@ test('home links real posts by slug', async () => {
     GetAllBlogs.mockResolvedValue({ data: [{ id: 'id-1', slug: 'real-slug', title: 'Real post', description: 'A note', createdAt: '2026-01-01T00:00:00Z' }] });
     renderWithRouter(<Homepage />);
     expect(await screen.findByRole('link', { name: /read post/i })).toHaveAttribute('href', '/blog/real-slug');
+});
+test('projects can be filtered by a technology', () => {
+    renderWithRouter(<Projects />);
+    expect(screen.getByRole('heading', { name: 'AI Agent' })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/filter by technology/i), { target: { value: 'Kubernetes' } });
+    expect(screen.getByRole('heading', { name: 'Bike Rental System' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'AI Agent' })).not.toBeInTheDocument();
+});
+test('home can retry loading posts', async () => {
+    GetAllBlogs.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({ data: [] });
+    renderWithRouter(<Homepage />);
+    fireEvent.click(await screen.findByRole('button', { name: /try again/i }));
+    expect(await screen.findByText(/No posts yet/i)).toBeInTheDocument();
 });
 test('blog list distinguishes an empty API from an error', async () => {
     GetAllBlogs.mockResolvedValue({ message: 'No Blogs found' });

@@ -18,6 +18,7 @@ const Blog = () => {
     const { slug } = useParams();
     const [blog, setBlog] = useState(null);
     const [status, setStatus] = useState('loading');
+    const [attempt, setAttempt] = useState(0);
     const article = useMemo(() => prepareArticle(blog?.content, { escapeCodeMarkup: isImportedPost(blog?.id) }), [blog?.content, blog?.id]);
 
     useEffect(() => {
@@ -32,11 +33,11 @@ const Blog = () => {
             setStatus(error.response?.status === 404 ? 'missing' : 'error');
         });
         return () => { active = false; };
-    }, [slug, axios]);
+    }, [slug, axios, attempt]);
 
     if (status === 'loading') return <Loader />;
     if (status === 'missing') return <NotFound isBlog />;
-    if (status === 'error') return <div className="container"><p role="alert">This post is unavailable right now. Please try again later.</p><GoBack /></div>;
+    if (status === 'error') return <div className="container"><div className="empty-state" role="alert"><p>This post is unavailable right now.</p><button type="button" onClick={() => setAttempt(value => value + 1)}>Try again</button></div><GoBack /></div>;
     return (
         <article className="blog-container">
             <BlogTitle blog={{ ...blog, categories: Array.isArray(blog.categories) ? blog.categories : [] }} />

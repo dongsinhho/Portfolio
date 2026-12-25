@@ -9,9 +9,11 @@ const Homepage = () => {
     const axios = useAxios();
     const [posts, setPosts] = useState([]);
     const [status, setStatus] = useState('loading');
+    const [attempt, setAttempt] = useState(0);
 
     useEffect(() => {
         let active = true;
+        setStatus('loading');
         GetAllBlogs(axios).then(result => {
             if (!active) return;
             const data = Array.isArray(result?.data) ? result.data : [];
@@ -19,7 +21,7 @@ const Homepage = () => {
             setStatus('ready');
         }).catch(() => { if (active) setStatus('error'); });
         return () => { active = false; };
-    }, [axios]);
+    }, [axios, attempt]);
 
     return (
         <div className="container home-page">
@@ -40,7 +42,7 @@ const Homepage = () => {
             <section className="post-section" aria-labelledby="latest-posts">
                 <div className="post-section-title"><div><p className="home-eyebrow">NOTES & IDEAS</p><h2 id="latest-posts">Latest posts</h2></div><Link to="/blog">All posts →</Link></div>
                 {status === 'loading' && <p role="status">Loading posts…</p>}
-                {status === 'error' && <p role="status">Posts are unavailable right now. Please try again later.</p>}
+                {status === 'error' && <div className="empty-state" role="alert"><p>Posts are unavailable right now.</p><button type="button" onClick={() => setAttempt(value => value + 1)}>Try again</button></div>}
                 {status === 'ready' && (posts.length ? <CardSection blogData={posts} /> : <p className="empty-state">No posts yet. Check back soon.</p>)}
             </section>
         </div>
